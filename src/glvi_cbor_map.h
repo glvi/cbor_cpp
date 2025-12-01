@@ -38,6 +38,8 @@ public:
   CBORMap& operator=(CBORMap&&) = default;
   CBORMap& operator=(CBORMap const&) = default;
 
+  friend bool operator==(CBORMap const&, CBORMap const&) noexcept = default;
+
 private:
   storage_type entries;
 };

@@ -18,6 +18,7 @@
 #include <compare>
 #include <concepts>
 #include <cstdint>
+#include <string>
 
 /**
    Unsigned 64-bit quantity for use with CBOR data types.
@@ -59,6 +60,21 @@ public:
      Converts a CBOR U64 to a value_type
    */
   constexpr explicit operator value_type() const noexcept { return value; }
+
+  /**
+     Converts a CBOR U64 to a string
+   */
+  auto to_string() const { return std::to_string(value); }
+
+  /**
+     Converts a CBOR U64 to a wide string
+   */
+  auto to_wstring() const { return std::to_wstring(value); }
+
+  /**
+     Converts a CBOR U64 to a UTF-8 string
+   */
+  auto to_u8string() const { return std::to_string(value); }
 };
 
 /**

@@ -15,6 +15,7 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
+#include <compare>
 
 /**
    CBOR major type 7: Floating-point values.
@@ -23,4 +24,6 @@
  */
 struct CBORFloat {
   double value;
+
+  friend auto operator<=>(CBORFloat const&, CBORFloat const&) noexcept = default;
 };

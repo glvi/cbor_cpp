@@ -46,6 +46,11 @@ class CBORParserTests : TestState, std::source_location {
     numFailed_++;
   }
 
+  void unexpected(CBORValue const& expected, CBORValue const& actual) {
+    note("Unexpected value: Expected %s, found %s",
+         expected.to_string().c_str(), actual.to_string().c_str());
+  }
+
 public:
   inline auto success() const noexcept {
     return numFailed_ == 0;
@@ -56,20 +61,22 @@ public:
 
   void test_parse_uint() noexcept try {
     static auto loc = current();
-    auto expected = CBORUint(0_cbor);
+    auto expected = CBORUint(321_cbor);
     Parser parser;
-    auto result = parser.consume(token::Uint(0));
+    auto result = parser.consume(token::Uint(321));
     visit(adhoc{
               [&](parse_result::Incomplete&& incomplete) -> void {
-		note("Incomplete");
+                note("Incomplete");
                 fail(loc.function_name());
               },
               [&](parse_result::Complete&& complete) -> void {
-		note("Complete");
-                fail(loc.function_name());
+                if (complete.value != expected) {
+                  unexpected(expected, complete.value);
+                  fail(loc.function_name());
+                }
               },
               [&](ParseError&& error) -> void {
-		note("Parse error: %s", to_u8string(error).c_str());
+                note("Parse error: %s", to_u8string(error).c_str());
                 fail(loc.function_name());
               },
           },
@@ -90,8 +97,10 @@ public:
                 fail(loc.function_name());
               },
               [&](parse_result::Complete&& complete) -> void {
-		note("Complete");
-                fail(loc.function_name());
+                if (complete.value != expected) {
+                  unexpected(expected, complete.value);
+                  fail(loc.function_name());
+                }
               },
               [&](ParseError&& error) -> void {
 		note("Parse error: %s", to_u8string(error).c_str());
@@ -115,8 +124,10 @@ public:
                 fail(loc.function_name());
               },
               [&](parse_result::Complete&& complete) -> void {
-		note("Complete");
-                fail(loc.function_name());
+                if (complete.value != expected) {
+                  unexpected(expected, complete.value);
+                  fail(loc.function_name());
+                }
               },
               [&](ParseError&& error) -> void {
 		note("Parse error: %s", to_u8string(error).c_str());

@@ -45,6 +45,8 @@ public:
   size_type size() noexcept;
 
   constexpr void sassert();
+
+  friend bool operator==(CBORArray const&, CBORArray const&) noexcept = default;
 };
 
 constexpr void CBORArray::sassert() {

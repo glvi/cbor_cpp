@@ -59,6 +59,8 @@ public:
 
   constexpr void sassert();
 
+  friend bool operator==(CBORTag const&, CBORTag const&) noexcept = default;
+
 private:
   CBOR_U64 number;
   storage_type storage;

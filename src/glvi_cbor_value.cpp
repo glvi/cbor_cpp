@@ -50,8 +50,15 @@ static_assert(CBORValue(CBORTstr()).is_tstr());
 static_assert(CBORValue(CBORArray()).is_array());
 static_assert(CBORValue(CBORMap()).is_map());
 // static_assert(CBORValue(CBORTag(0_cbor, CBORUint())).is_tag());
-static_assert(CBORValue(CBORSimple(0)).is_simple());
+static_assert(CBORValue(CBORSimple::init<0>()).is_simple());
 static_assert(CBORValue(CBORFloat()).is_float());
+
+namespace {
+  template <typename... Ts> struct adhoc : Ts... {
+    using Ts::operator()...;
+  };
+  template <typename... Ts> adhoc(Ts...) -> adhoc<Ts...>;
+} // namespace
 
 auto CBORValue::move_tag(CBORTag& target) noexcept -> bool {
   using type = CBORTag;
@@ -63,6 +70,21 @@ auto CBORValue::move_tag(CBORTag& target) noexcept -> bool {
   } else {
     return false;
   }
+}
+
+auto CBORValue::to_string() const -> std::string {
+  using namespace std::string_literals;
+  return std::visit(
+      adhoc{
+          [](cbor_uint_type auto const& value) -> std::string {
+            return value.to_string();
+          },
+          [](cbor_simple_type auto const& value) -> std::string {
+            return value.to_string();
+          },
+          [](auto const& value) -> std::string { return "<unprintable>"s; },
+      },
+      storage);
 }
 
 [[maybe_unused]]

@@ -75,6 +75,11 @@ public:
      Returns a reference to the byte at index `i`
    */
   auto &operator[](size_type const i) noexcept { return storage[i]; }
+
+  /**
+     Compares two CBOR byte strings for equality.
+   */
+  friend bool operator==(CBORBstr const&, CBORBstr const&) noexcept = default;
 };
 
 constexpr CBORBstr const CBOR_Nil{};

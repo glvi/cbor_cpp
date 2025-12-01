@@ -16,6 +16,7 @@
 //  along with this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 #include "glvi_cbor_u64.h"
+#include <format>
 #include <utility>
 
 /**
@@ -51,6 +52,16 @@ public:
      Extract the associated CBOR U64 value.
    */
   constexpr explicit operator CBOR_U64() const noexcept { return value; }
+
+  /**
+     Converts a CBOR negative integer to a string
+   */
+  auto to_string() const { return std::format("#1.{}", value.to_string()); }
+
+  /**
+     Converts a CBOR negative integer to a wide string
+   */
+  auto to_wstring() const { return std::format(L"#1.{}", value.to_wstring()); }
 
   /**
      Compares two CBOR negative integers.

@@ -15,21 +15,56 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
+#include "glvi_cbor_u5.h"
 #include <cstdint>
+#include <format>
 
 /**
    CBOR major type 7: Simple CBOR values.
 
    Note: CBOR simple and CBOR float share the same major type.
  */
-struct CBORSimple {
-  constexpr CBORSimple(std::uint8_t n) : number{n} {}
+class CBORSimple {
 
-private:
-  std::uint8_t number;
+  CBOR_U5 value;
+
+public:
+  constexpr CBORSimple(CBOR_U5 n) : value {n} {
+  }
+
+  /**
+     Static initializer for 5-bit unsigned integers
+   */
+  template <std::uint8_t N>
+  static consteval auto init() -> CBORSimple
+    requires(0 <= N and N <= 23)
+  {
+    return CBOR_U5::init<N>();
+  }
+
+  /**
+     Converts a CBOR simple value to a string
+   */
+  auto to_string() const {
+    return std::format("#7.{}", value.to_string());
+  }
+
+  /**
+     Converts a CBOR simple value to a wide string
+   */
+  auto to_wstring() const {
+    return std::format(L"#7.{}", value.to_wstring());
+  }
+
+  friend bool operator==(CBORSimple const&,
+                         CBORSimple const&) noexcept = default;
+
 };
 
-constexpr CBORSimple const CBOR_False{0xf4};
-constexpr CBORSimple const CBOR_True{0xf5};
-constexpr CBORSimple const CBOR_Null{0xf6};
-constexpr CBORSimple const CBOR_Undefined{0xf7};
+constexpr CBORSimple const CBOR_False     = CBORSimple::init<0x14>();
+constexpr CBORSimple const CBOR_True      = CBORSimple::init<0x15>();
+constexpr CBORSimple const CBOR_Null      = CBORSimple::init<0x16>();
+constexpr CBORSimple const CBOR_Undefined = CBORSimple::init<0x17>();
+
+template <typename T>
+concept cbor_simple_type = std::is_same_v<std::remove_cvref_t<T>, CBORSimple>;

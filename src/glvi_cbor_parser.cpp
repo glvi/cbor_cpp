@@ -15,6 +15,9 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program. If not, see <https://www.gnu.org/licenses/>.
 #include "glvi_cbor_parser.h"
+#include "glvi_cbor_uint.h"
+#include "glvi_cbor_value.h"
+#include <expected>
 
 namespace {
   template <typename... Ts> struct adhoc : Ts... {
@@ -75,6 +78,11 @@ namespace parse_state {
 
 static auto make_value(Term&& term) -> std::optional<CBORValue>;
 
+Parser::Parser()
+    : parseState{parse_state::ContextStack{{parse_state::Context{
+          parse_state::context::NonTerminalSymbol{NonTerm::Value}}}}} {
+}
+
 auto Parser::consume(Term&& term) -> ParseResult {
   auto result =
       do_consume(parseState.valStack, parseState.cxtStack, std::move(term));
@@ -121,7 +129,7 @@ static auto parse_state::do_consume(ValueStack& valStack,
                                     ContextStack& cxtStack, Term&& input)
     -> std::expected<void, ParseError> {
   if (auto opt_context = cxtStack.pop()) {
-    return do_consume(valStack, cxtStack, *std::move(opt_context),
+    return do_consume(valStack, cxtStack, std::move(*opt_context),
                       std::move(input));
   } else {
     return std::unexpected(parse_error::TrailingInput{});
@@ -146,13 +154,44 @@ static auto parse_state::do_consume(ValueStack& valStack,
     cxtStack.push(context::TerminalSymbol{kind});
     return std::unexpected(parse_error::UnexpectedT{{kind}, input});
   } else if (context.is_non_terminal_symbol(NonTerm::Value)) {
-    // TODO:
+    switch (input.kind()) {
+    case Kind::Uint:
+    case Kind::Nint:
+    case Kind::Simple:
+    case Kind::Float:
+      // Production: value = %uint / %nint / %simple / %float
+      cxtStack.push(context::TerminalSymbol{input.kind()});
+      return do_consume(valStack, cxtStack, std::move(input));
+    case Kind::Bstr:
+    case Kind::BstrX:
+      // Production: value = bstr
+      cxtStack.push(context::NonTerminalSymbol {NonTerm::Bstr});
+      return do_consume(valStack, cxtStack, std::move(input));
+    default:
+      // TODO:
+    }
   } else if (context.is_non_terminal_symbol(NonTerm::Array)) {
     // TODO:
   } else if (context.is_non_terminal_symbol(NonTerm::ArrayXSeq)) {
     // TODO:
   } else if (context.is_non_terminal_symbol(NonTerm::Bstr)) {
-    // TODO:
+    switch (input.kind()) {
+    case Kind::Bstr:
+      // Production: bstr = %bstr(payload)
+      cxtStack.push(context::TerminalSymbol{Kind::Bstr});
+      return do_consume(valStack, cxtStack, std::move(input));
+    case Kind::BstrX:
+      // Production: bstr = %bstrx bstrxseq
+      cxtStack.push(context::NonTerminalSymbol{NonTerm::BstrXSeq});
+      cxtStack.push(context::TerminalSymbol{Kind::BstrX});
+      break;
+    default:
+      return std::unexpected(parse_error::UnexpectedT{
+          {Kind::Bstr, Kind::BstrX},
+          input,
+      });
+      // TODO:
+    }
   } else if (context.is_non_terminal_symbol(NonTerm::BstrXSeq)) {
     // TODO:
   } else if (context.is_non_terminal_symbol(NonTerm::Map)) {
@@ -162,7 +201,7 @@ static auto parse_state::do_consume(ValueStack& valStack,
   } else if (context.is_non_terminal_symbol(NonTerm::Tag)) {
     // TODO:
   } else if (context.is_non_terminal_symbol(NonTerm::Tstr)) {
-    // TODO:e
+    // TODO:
   } else if (context.is_non_terminal_symbol(NonTerm::TstrXSeq)) {
     // TODO:
   }
@@ -175,6 +214,22 @@ auto parse_state::ContextStack::pop() -> std::optional<Context> {
   Context cxt{std::move(theStack.back())};
   theStack.pop_back();
   return cxt;
+}
+
+auto parse_state::ContextStack::push(Context&& cxt) -> void {
+  return theStack.push_back(std::move(cxt));
+}
+
+auto parse_state::ValueStack::pop() -> std::optional<CBORValue> {
+  if (theStack.empty())
+    return {};
+  CBORValue val{std::move(theStack.back())};
+  theStack.pop_back();
+  return val;
+}
+
+auto parse_state::ValueStack::push(CBORValue&& val) -> void {
+  return theStack.push_back(std::move(val));
 }
 
 static auto make_value(Term&& term) -> std::optional<CBORValue> {
@@ -204,7 +259,11 @@ static auto make_value(Term&& term) -> std::optional<CBORValue> {
 	return CBORMap {};
       },
       [](token::Simple&& simple) -> std::optional<CBORValue> {
-	return CBORSimple { simple.value };
+        if (simple.value <= 23) {
+          return CBORSimple { simple.value };
+        } else {
+          return {};
+        }
       },
       [](token::Float&& f) -> std::optional<CBORValue> {
 	// TODO:

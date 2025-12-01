@@ -16,6 +16,7 @@
 //  along with this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 #include "glvi_cbor_u64.h"
+#include <format>
 #include <utility>
 
 /**
@@ -52,8 +53,21 @@ public:
   constexpr explicit operator CBOR_U64() const noexcept { return value; }
 
   /**
+     Converts a CBOR unsigned integer to a string
+   */
+  auto to_string() const { return std::format("#0.{}", value.to_string()); }
+
+  /**
+     Converts a CBOR unsigned integer to a wide string
+   */
+  auto to_wstring() const { return std::format(L"#0.{}", value.to_wstring()); }
+
+  /**
      Compares two CBOR unsigned integers.
    */
   friend constexpr std::strong_ordering operator<=>(CBORUint const &,
 						    CBORUint const &) = default;
 };
+
+template <typename T>
+concept cbor_uint_type = std::is_same_v<std::remove_cvref_t<T>, CBORUint>;

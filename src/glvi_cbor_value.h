@@ -25,9 +25,6 @@
 #include "glvi_cbor_tstr.h"
 #include "glvi_cbor_u64.h"
 #include "glvi_cbor_uint.h"
-#include <optional>
-#include <type_traits>
-#include <utility>
 #include <variant>
 
 /**
@@ -278,4 +275,9 @@ public:
   }
 
   auto move_tag(CBORTag& target) noexcept -> bool;
+
+  auto to_string() const -> std::string;
+
+  friend bool operator==(CBORValue const& a, CBORValue const& b) noexcept = default;
+
 };

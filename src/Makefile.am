@@ -5,6 +5,7 @@ lib_LTLIBRARIES = libglvi_cbor.la
 
 libglvi_cbor_la_SOURCES = \
     glvi_cbor.cpp \
+    glvi_cbor_u5.cpp \
     glvi_cbor_u64.cpp \
     glvi_cbor_uint.cpp \
     glvi_cbor_nint.cpp \
@@ -36,6 +37,7 @@ libglvi_cbor_la_HEADERS = \
     glvi_cbor_simple.h \
     glvi_cbor_tag.h \
     glvi_cbor_tstr.h \
+    glvi_cbor_u5.h \
     glvi_cbor_u64.h \
     glvi_cbor_uint.h \
     glvi_cbor_value.h

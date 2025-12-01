@@ -104,6 +104,12 @@ public:
     return a <=> b.storage;
   }
 
+  /**
+     Compares two CBOR text strings
+   */
+  friend constexpr bool operator==(CBORTstr const& a,
+                                   CBORTstr const& b) noexcept = default;
+
   friend constexpr bool operator==(CBORTstr const& a,
                                    std::u8string const& b) noexcept {
     return a <=> b == 0;

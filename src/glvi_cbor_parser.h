@@ -18,6 +18,7 @@
 #include "glvi_cbor_scanner.h"
 #include "glvi_cbor_value.h"
 #include <functional>
+#include <variant>
 
 /**
    Terminal symbols
@@ -226,11 +227,27 @@ namespace parse_state {
 
     auto& __expose() { return c; }
 
-    auto is_action() const noexcept -> bool;
-    auto is_terminal_symbol() const noexcept -> bool;
-    auto is_terminal_symbol(Kind) const noexcept -> bool;
-    auto is_non_terminal_symbol() const noexcept -> bool;
-    auto is_non_terminal_symbol(NonTerm) const noexcept -> bool;
+    auto is_action() const noexcept -> bool {
+      return std::holds_alternative<context::Action>(c);
+    }
+
+    auto is_terminal_symbol() const noexcept -> bool {
+      return std::holds_alternative<context::TerminalSymbol>(c);
+    }
+
+    auto is_terminal_symbol(Kind const kind) const noexcept -> bool {
+      return std::holds_alternative<context::TerminalSymbol>(c) and
+             std::get<context::TerminalSymbol>(c).kind == kind;
+    }
+
+    auto is_non_terminal_symbol() const noexcept -> bool {
+      return std::holds_alternative<context::NonTerminalSymbol>(c);
+    }
+
+    auto is_non_terminal_symbol(NonTerm const nt) const noexcept -> bool {
+      return std::holds_alternative<context::NonTerminalSymbol>(c) and
+             std::get<context::NonTerminalSymbol>(c).nonTerm == nt;
+    }
 
     auto& as_action() { return std::get<context::Action>(c); }
     auto& as_terminal_symbol() { return std::get<context::TerminalSymbol>(c); }
@@ -258,7 +275,7 @@ namespace parse_state {
     container_type theStack;
     constexpr auto size() const noexcept { return theStack.size(); }
     auto pop() -> std::optional<CBORValue>;
-    void push(CBORValue&&);
+    void push(CBORValue&& value);
   };
   struct ParseState {
     ContextStack cxtStack;
@@ -316,5 +333,6 @@ class Parser {
   ParseState parseState;
 
 public:
+  Parser();
   auto consume(Term&& term) -> ParseResult;
 };
