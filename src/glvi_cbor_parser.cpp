@@ -168,7 +168,10 @@ static auto parse_state::do_consume(ValueStack& valStack,
       cxtStack.push(context::NonTerminalSymbol {NonTerm::Bstr});
       return do_consume(valStack, cxtStack, std::move(input));
     default:
-      // TODO:
+      return std::unexpected(parse_error::UnexpectedT{
+          std::vector{Kind::Uint, Kind::Nint, Kind::Simple, Kind::Float,
+                      Kind::Bstr, Kind::BstrX},
+          input});
     }
   } else if (context.is_non_terminal_symbol(NonTerm::Array)) {
     // TODO:
@@ -190,7 +193,6 @@ static auto parse_state::do_consume(ValueStack& valStack,
           {Kind::Bstr, Kind::BstrX},
           input,
       });
-      // TODO:
     }
   } else if (context.is_non_terminal_symbol(NonTerm::BstrXSeq)) {
     // TODO:
