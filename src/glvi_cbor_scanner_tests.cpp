@@ -107,6 +107,9 @@ class CBORScannerTests : TestState, std::source_location {
               [&](ScanError&& error) {
                 std::visit(
                     adhoc{
+                        [&](scan_error::InternalError&&) {
+                          note("Scanner returned an internal error");
+                        },
                         [&](scan_error::UnexpectedHead&& info) {
                           note("Scanner returned unexpected head (0x%02x)",
                                info.head);

@@ -21,6 +21,7 @@
 [+ CASE (suffix) +][+ == h +]#pragma once
 #include <cstdint>
 #include <expected>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -72,7 +73,7 @@ class Token {
   }
 
 public:
-  static auto make(Kind kind, std::uint64_t argument, std::vector<std::byte> payload) -> Token;
+  static auto make(Kind kind, std::uint64_t argument, std::vector<std::byte> payload) -> std::optional<Token>;
 
   template <token_type TokenType>
   Token(TokenType token) : token{std::move(token)} {
@@ -112,7 +113,7 @@ static_assert(std::is_copy_constructible_v<Token>);
 static_assert(std::is_nothrow_move_assignable_v<Token>);
 static_assert(std::is_copy_assignable_v<Token>);
 
-auto Token::make(Kind kind, std::uint64_t argument, std::vector<std::byte> payload) -> Token {
+auto Token::make(Kind kind, std::uint64_t argument, std::vector<std::byte> payload) -> std::optional<Token> {
   switch (kind) {
   [+ FOR token +][+
   CASE value_type +]
@@ -121,6 +122,7 @@ auto Token::make(Kind kind, std::uint64_t argument, std::vector<std::byte> paylo
   [+ == "std::u8string" +]case Kind::[+kind+]: return token::[+kind+]{std::u8string{(char8_t*)payload.data(), payload.size()}};
   [+ ~~* "std::vector" +]case Kind::[+kind+]: return token::[+kind+]{std::move(payload)};
   [+ !E +]case Kind::[+kind+]: return token::[+kind+]{};
-  [+ ESAC +][+ ENDFOR token +]}
+  [+ ESAC +][+ ENDFOR token +]default: return std::nullopt;
+  }
 }
 [+ ESAC +]

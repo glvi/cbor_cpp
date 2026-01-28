@@ -24,6 +24,12 @@
 namespace scan_error {
 
   /**
+     This error indicates that the scanner encountered an internal error.
+   */
+  struct InternalError {
+  };
+
+  /**
      This error indicates that the scanner encountered an unspecified
      byte in head position.
 
@@ -52,7 +58,7 @@ namespace scan_error {
   /**
      Errors that can occur during scanning
    */
-  using ScanError = std::variant<UnexpectedHead, Excessive>;
+  using ScanError = std::variant<InternalError, UnexpectedHead, Excessive>;
 
 } // namespace scan_error
 

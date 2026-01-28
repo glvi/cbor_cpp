@@ -30,10 +30,11 @@ auto unexpected_head_error(std::byte octet) -> ScanResult {
 
 auto make_token(Kind kind, std::uint64_t argument = 0,
                 std::vector<std::byte> payload = {}) -> ScanResult {
-  return scan_result::Complete{
-      scan_state::Head{},
-      Token::make(kind, argument, std::move(payload)),
-  };
+  if (auto token = Token::make(kind, argument, std::move(payload))) {
+    return scan_result::Complete{scan_state::Head{}, *token};
+  } else {
+    return scan_error::InternalError {};
+  }
 }
 
 auto token_uint(std::uint64_t arg) -> ScanResult {
