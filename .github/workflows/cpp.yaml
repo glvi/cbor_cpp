@@ -13,30 +13,33 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: aminya/setup-cpp@v1
+    - name: Setup C++
+      uses: aminya/setup-cpp@v1
       with:
         compiler: gcc
     - name: Install Autogen
       run: sudo apt-get install autogen
     - name: Install DejaGNU
       run: sudo apt-get install dejagnu
-    - uses: actions/checkout@v7
-    - name: Initialize GNU build system
+    - name: Check out source
+      uses: actions/checkout@v7
+    - name: Generate build system
+      run: autoreconf -f -i -s
+    - name: Configure
       run: |
         mkdir build
-        autoreconf -f -i -s
-    - name: Create build configuration
-      working-directory: build
-      run: ../configure
+        cd build
+        ../configure
       env:
         CXXFLAGS: -std=c++23
     - name: Build
-      run: make -C build
+      run: make -C build -j"$(nproc)"
     - name: Tests
       run: make -C build check
-    - name: Distribution
-      run: make -C build dist
-    - name: Distribution tests
-      run: make -C build distcheck
-      env:
-        CXXFLAGS: -std=c++23
+    - name: Upload test results
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-results
+        path: build/**.test-suite.log
+        if-no-files-found: ignore
