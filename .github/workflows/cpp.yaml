@@ -41,5 +41,5 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: test-results
-        path: build/**.test-suite.log
+        path: build/**/test-suite.log
         if-no-files-found: ignore
