@@ -20,7 +20,7 @@ jobs:
       run: sudo apt-get install autogen
     - name: Install DejaGNU
       run: sudo apt-get install dejagnu
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Initialize GNU build system
       run: |
         mkdir build
