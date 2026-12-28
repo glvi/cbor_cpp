@@ -1,0 +1,19 @@
+name: macOS Apple Clang
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-llvm:
+    name: macOS / Apple Clang
+    uses: $/.github/workflows/cpp.yaml
+    with:
+      os: macos-latest
+      compiler: apple-clang
