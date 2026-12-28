@@ -52,3 +52,4 @@ ltmain.sh
 missing
 test-driver
 src/config.h.in
+/.shake/
