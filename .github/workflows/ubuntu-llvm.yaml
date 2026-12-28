@@ -1,0 +1,19 @@
+name: Ubuntu LLVM
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-llvm:
+    name: Ubuntu / LLVM
+    uses: $/.github/workflows/cpp.yaml
+    with:
+      os: ubuntu-latest
+      compiler: llvm
