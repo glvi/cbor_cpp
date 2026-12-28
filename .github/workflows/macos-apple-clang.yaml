@@ -1,4 +1,4 @@
-name: macOS Apple Clang
+name: macOS AppleClang
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   ubuntu-llvm:
-    name: macOS / Apple Clang
+    name: macOS / AppleClang
     uses: $/.github/workflows/cpp.yaml
     with:
       os: macos-latest
