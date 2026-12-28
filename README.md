@@ -1,5 +1,6 @@
 [![Ubuntu GCC](https://github.com/glvi/cbor_cpp/actions/workflows/ubuntu-gcc.yaml/badge.svg)](https://github.com/glvi/cbor_cpp/actions/workflows/ubuntu-gcc.yaml)
 [![Ubuntu LLVM](https://github.com/glvi/cbor_cpp/actions/workflows/ubuntu-llvm.yaml/badge.svg)](https://github.com/glvi/cbor_cpp/actions/workflows/ubuntu-llvm.yaml)
+[![macOS Clang](https://github.com/glvi/cbor_cpp/actions/workflows/macos-apple-clang.yaml/badge.svg)](https://github.com/glvi/cbor_cpp/actions/workflows/macos-apple-clang.yaml)
 # cbor_cpp
 C++ library for decoding Concise Binary Object Representation (CBOR).
 
