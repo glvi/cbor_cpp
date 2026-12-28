@@ -1,42 +1,33 @@
 name: C++ build
 
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      os:
+        required: true
+        type: string
+      compiler:
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   cpp-build:
-    name: ${{ matrix.os }} / ${{ matrix.compiler }}
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            compiler: gcc
-          - os: ubuntu-latest
-            compiler: llvm
-          - os: macos-latest
-            compiler: apple-clang
+    runs-on: ${{ inputs.os }}
 
     steps:
     - name: Check out source
       uses: actions/checkout@v7
-      
+
     - name: Setup C++
       uses: aminya/setup-cpp@v1
       with:
-        compiler: ${{ matrix.compiler }}
+        compiler: ${{ inputs.compiler }}
         autoreconf: true
         make: true
-        
+
     - name: Install Linux dependencies
       if: runner.os == 'Linux'
       run: sudo apt-get install autogen dejagnu expect
@@ -47,25 +38,25 @@ jobs:
 
     - name: Generate build system
       run: autoreconf -f -i -s
-      
+
     - name: Configure
       run: |
         mkdir build
         cd build
-        ../configure        
+        ../configure
       env:
         CXXFLAGS: -std=c++23
-        
+
     - name: Build
       run: make -C build -j"$(nproc)"
-      
+
     - name: Tests
       run: make -C build check
-      
+
     - name: Upload test results
       if: failure()
       uses: actions/upload-artifact@v7
       with:
-        name: test-results
+        name: ${{inputs.os}}-${{inputs.compiler}}-test-results
         path: build/src/test-suite.log
         if-no-files-found: warn

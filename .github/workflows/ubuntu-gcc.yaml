@@ -1,0 +1,19 @@
+name: Ubuntu GCC
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-gcc:
+    name: Ubuntu / GCC
+    uses: $/.github/workflows/cpp.yaml
+    with:
+      os: ubuntu-latest
+      compiler: gcc
