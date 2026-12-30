@@ -20,6 +20,21 @@ import Development.Shake.Command
 import Development.Shake.FilePath
 import Development.Shake.Util
 
+-- | Returns the value of the environment variable `AR`
+-- Defaults to `"ar"`
+getEnvAR :: Action String
+getEnvAR = getEnvWithDefault "ar" "AR"
+
+-- | Returns the value of the environment variable `CXX`
+-- Defaults to `"c++"`
+getEnvCXX :: Action String
+getEnvCXX = getEnvWithDefault "c++" "CXX"
+
+-- | Returns the value of the environment variable `AUTOGEN`
+-- Defaults to `"autogen"`
+getEnvAUTOGEN :: Action String
+getEnvAUTOGEN = getEnvWithDefault "autogen" "AUTOGEN"
+
 main :: IO ()
 main = shakeArgs shakeOptions{ shakeThreads=0
                              , shakeLint=Just LintBasic
@@ -55,8 +70,9 @@ main = shakeArgs shakeOptions{ shakeThreads=0
                ]
     -- Object files above required to build static library below (obviously)
     need objs
+    ar <- getEnvAR
     -- Build static library
-    cmd_ "/usr/local/opt/gcc/bin/gcc-ar-16 rs " [out] objs
+    cmd_ [ar] "rs" [out] objs
 
   "_build/src/*.cpp.o" %> \out -> do
     -- Compiles C++ source to specified object.
@@ -69,7 +85,8 @@ main = shakeArgs shakeOptions{ shakeThreads=0
     hasCtrlSrc <- doesFileExist ctrlSrc
     let src = if hasCtrlSrc then ctrlSrc else genSrc
     need [src]
-    cmd_ "/usr/local/opt/gcc/bin/g++-16 -std=c++23 -I _build/src -c -o" [out] [src] "-MMD -MF" [dep]
+    cxx <- getEnvCXX
+    cmd_ [cxx] "-std=c++23 -I _build/src -c -o" [out] [src] "-MMD -MF" [dep]
     neededMakefileDependencies dep
 
   "_build/src/config.h" %> \out -> do
@@ -91,9 +108,10 @@ main = shakeArgs shakeOptions{ shakeThreads=0
 
   ["_build/src/glvi_cbor_token.h", "_build/src/glvi_cbor_token.cpp"] &%> \_ -> do
     need ["src/token.def", "src/token.tpl"]
+    autogen <- getEnvAUTOGEN
     cmd_
       (FileStdin "src/token.def")
       (Cwd "_build/src")
-      "/usr/local/bin/autogen -b glvi_cbor_token -L ../../src -T token.tpl --writable"
+      autogen "-b glvi_cbor_token -L ../../src -T token.tpl --writable"
 
 -- end of file --
