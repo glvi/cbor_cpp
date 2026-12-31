@@ -39,13 +39,24 @@ jobs:
     - name: Generate build system
       run: autoreconf -f -i -s
 
-    - name: Configure
+    - name: Configure (Linux)
+      if: runner.os == 'Linux'
       run: |
         mkdir build
         cd build
         ../configure
       env:
         CXXFLAGS: -std=c++23
+
+    - name: Configure (macOS)
+      if: runner.os == 'macOS'
+      run: |
+        mkdir build
+        cd build
+        ../configure
+      env:
+        CXXFLAGS: -std=c++23
+        CPPFLAGS: -I/opt/homebrew/include
 
     - name: Build
       run: make -C build -j"$(nproc)"
